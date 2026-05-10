@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XR33M Client Onboarding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300..700&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="light"]{
+  --bg:#f7f6f2;--surface:#fbfaf7;--surface-2:#f2efe9;--surface-3:#e9e3d8;
+  --divider:#ddd7ce;--border:#d2ccbf;
+  --text:#161410;--muted:#69655e;--faint:#9b978f;--inverse:#faf8f4;
+  --accent:#c6a263;--accent-2:#9e7c40;--accent-bg:#efe4cb;
+  --green:#2d6e2a;--green-bg:#e4f1e3;--red:#8a3c3c;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.07);
+  --shadow-md:0 8px 24px rgba(0,0,0,.08);
+  --shadow-lg:0 20px 60px rgba(0,0,0,.12);
+  --fd:"Instrument Serif",Georgia,serif;
+  --fb:"DM Sans",system-ui,sans-serif;
+  --xs:clamp(.75rem,.7rem + .2vw,.875rem);
+  --sm:clamp(.9rem,.85rem + .2vw,1rem);
+  --base:clamp(1rem,.95rem + .25vw,1.125rem);
+  --lg:clamp(1.125rem,1rem + .6vw,1.45rem);
+  --xl:clamp(1.5rem,1.25rem + 1.2vw,2.3rem);
+  --xxl:clamp(2.2rem,1.4rem + 3vw,4rem);
+  --r-sm:.4rem;--r-md:.65rem;--r-lg:1rem;--r-xl:1.4rem;--r-full:999px;
+  --tr:180ms cubic-bezier(.16,1,.3,1);
+}
+[data-theme="dark"]{
+  --bg:#0f0e0d;--surface:#151412;--surface-2:#1b1917;--surface-3:#25211d;
+  --divider:#292623;--border:#35312b;
+  --text:#ece7df;--muted:#9e978d;--faint:#6f685f;--inverse:#100f0d;
+  --accent:#c6a263;--accent-2:#e0be83;--accent-bg:#2a2217;
+  --green:#75bd72;--green-bg:#172617;--red:#d38c8c;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.35);
+  --shadow-md:0 8px 24px rgba(0,0,0,.45);
+  --shadow-lg:0 20px 60px rgba(0,0,0,.55);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:var(--fb);font-size:var(--base);line-height:1.65;background:var(--bg);color:var(--text)}
+a{color:inherit}img,svg,canvas{display:block;max-width:100%}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+h1,h2,h3,h4,p{margin:0}ul{margin:0;padding-left:1.15rem}
+#progressBar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:9999}
+.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;z-index:9999;background:var(--accent);color:#111;padding:.5rem .8rem;border-radius:var(--r-sm)}
+.topbar{position:sticky;top:0;z-index:500;background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--divider)}
+.topbar-inner{max-width:1080px;margin:auto;padding:.85rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.brand{display:flex;align-items:center;gap:.8rem}
+.logo-mark{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);display:grid;place-items:center;background:linear-gradient(180deg,var(--surface-2),var(--surface))}
+.logo-word{font-family:var(--fd);font-style:italic;font-size:1.45rem;letter-spacing:.01em}
+.logo-sub{font-size:var(--xs);color:var(--faint);text-transform:uppercase;letter-spacing:.12em}
+.navlinks{display:flex;gap:.35rem;flex-wrap:wrap}
+.navlinks a{font-size:var(--xs);text-decoration:none;color:var(--muted);padding:.45rem .65rem;border-radius:var(--r-full);border:1px solid transparent}
+.navlinks a:hover{background:var(--surface-2);border-color:var(--border);color:var(--text)}
+.top-actions{display:flex;gap:.5rem;align-items:center}
+.iconbtn,.pillbtn{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:var(--r-full);padding:.62rem .9rem;display:inline-flex;gap:.45rem;align-items:center;text-decoration:none;transition:all var(--tr)}
+.iconbtn:hover,.pillbtn:hover{background:var(--surface-2);color:var(--text)}
+.page{max-width:1040px;margin:auto;padding:1.1rem 1rem 5rem}
+.hero{background:linear-gradient(180deg,var(--surface),var(--surface-2));border:1px solid var(--divider);border-radius:1.6rem;overflow:hidden;box-shadow:var(--shadow-md)}
+.hero-top{padding:1.4rem 1.4rem 0;display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}
+.hero-main{padding:1.2rem 1.4rem 1.5rem}
+.eyebrow{font-size:var(--xs);letter-spacing:.13em;text-transform:uppercase;color:var(--accent-2);margin-bottom:.6rem}
+.hero h1{font-family:var(--fd);font-style:italic;font-size:var(--xxl);line-height:1.02;max-width:12ch}
+.hero p{margin-top:.9rem;color:var(--muted);max-width:60ch}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--divider)}
+.meta-item{padding:1rem 1.4rem}
+.meta-label{font-size:var(--xs);text-transform:uppercase;letter-spacing:.12em;color:var(--faint);margin-bottom:.25rem}
+.meta-val{font-weight:600}
+.section{margin-top:1.2rem;background:var(--surface);border:1px solid var(--divider);border-radius:1.4rem;padding:1.35rem;box-shadow:var(--shadow-sm)}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.num{font-size:var(--xs);letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2)}
+.section h2{font-family:var(--fd);font-size:var(--xl);line-height:1.05}
+.muted{color:var(--muted)}
+.steps{display:flex;flex-direction:column;gap:.8rem}
+.step{background:var(--surface-2);border:1px solid var(--border);border-radius:1.1rem;overflow:hidden}
+.step-head{display:flex;align-items:center;gap:1rem;padding:1rem 1.1rem}
+.step-num{width:32px;height:32px;border-radius:var(--r-full);background:var(--accent-bg);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border));display:grid;place-items:center;font-size:var(--xs);font-weight:700;color:var(--accent-2);flex:none}
+.step-title{font-weight:700;font-size:var(--lg)}
+.step-body{padding:0 1.1rem 1.1rem;color:var(--muted)}
+.step-body p{margin-bottom:.6rem;font-size:var(--sm)}
+.step-body ul{font-size:var(--sm)}
+.step-body li{margin:.35rem 0}
+.step-body strong{color:var(--text)}
+.vis-steps{display:flex;flex-direction:column;gap:.5rem;margin-top:.75rem}
+.vis-step{display:flex;align-items:flex-start;gap:.75rem;padding:.7rem .85rem;background:var(--surface-3);border-radius:var(--r-md);border:1px solid var(--border)}
+.vis-icon{width:28px;height:28px;border-radius:var(--r-sm);background:var(--accent-bg);border:1px solid color-mix(in srgb,var(--accent) 30%,var(--border));display:grid;place-items:center;flex:none;color:var(--accent-2);font-weight:800;font-size:.75rem}
+.vis-text{font-size:var(--sm);color:var(--muted)}
+.vis-text strong{color:var(--text)}
+.tip{background:var(--accent-bg);border:1px solid color-mix(in srgb,var(--accent) 30%,var(--border));border-radius:var(--r-lg);padding:.9rem 1rem;margin-top:.75rem;font-size:var(--sm);color:#211a10;display:flex;gap:.7rem;align-items:flex-start}
+[data-theme="dark"] .tip{color:var(--text)}
+.tip-icon{font-size:1.1rem;flex:none;margin-top:.05rem}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.75rem}
+.option-card{background:var(--surface-2);border:1px solid var(--border);border-radius:1rem;padding:1rem}
+.option-label{font-size:var(--xs);text-transform:uppercase;letter-spacing:.1em;color:var(--faint);margin-bottom:.4rem}
+.option-title{font-weight:700;margin-bottom:.5rem;font-size:var(--sm)}
+.option-body{font-size:var(--sm);color:var(--muted)}
+.option-body li{margin:.3rem 0}
+.phone-demo{background:var(--surface-3);border:1px solid var(--border);border-radius:1.2rem;padding:1rem;margin-top:.75rem}
+.phone-label{font-size:var(--xs);text-transform:uppercase;letter-spacing:.1em;color:var(--faint);margin-bottom:.75rem}
+.phone-steps{display:flex;flex-direction:column;gap:.45rem}
+.phone-step{display:flex;align-items:center;gap:.75rem;padding:.6rem .75rem;background:var(--surface-2);border-radius:var(--r-md);border:1px solid var(--border)}
+.phone-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.phone-text{font-size:var(--sm);color:var(--muted)}
+.phone-text strong{color:var(--text)}
+.scope-note{margin-top:1rem;padding:1rem;border-radius:1rem;background:var(--accent-bg);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border));color:#211a10;font-size:var(--sm)}
+[data-theme="dark"] .scope-note{color:var(--text)}
+.reveal{opacity:0;transform:translateY(28px)}
+.reveal.visible{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+.footer{padding:1.6rem .4rem .2rem;color:var(--faint);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+@media(max-width:900px){.meta{grid-template-columns:1fr}.options{grid-template-columns:1fr}.topbar-inner{align-items:flex-start;flex-direction:column}.hero-top{flex-direction:column}.navlinks{overflow:auto;max-width:100%}}
+@media(max-width:640px){.topbar-inner{padding:.7rem .75rem}.page{padding:.8rem .75rem 4rem}}
+
+/* Form styles */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.form-field{display:flex;flex-direction:column;gap:.35rem}
+.form-field.full{grid-column:1/-1}
+.form-field label{font-size:var(--xs);text-transform:uppercase;letter-spacing:.09em;color:var(--faint);font-weight:500}
+.opt{text-transform:none;letter-spacing:0;color:var(--faint);font-style:italic;font-size:.85em}
+.form-field input,.form-field textarea,.form-field select{width:100%;padding:.75rem .9rem;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text);outline:none;font-size:var(--sm);transition:border-color var(--tr),box-shadow var(--tr);resize:vertical}
+.form-field input:focus,.form-field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}
+.form-field input::placeholder,.form-field textarea::placeholder{color:var(--faint)}
+.radio-group{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.15rem}
+.radio-opt{display:flex;align-items:center;gap:.4rem;font-size:var(--sm);color:var(--muted);cursor:pointer;padding:.5rem .8rem;border:1px solid var(--border);border-radius:var(--r-full);background:var(--surface-2);transition:all var(--tr)}
+.radio-opt:has(input:checked){border-color:var(--accent);background:var(--accent-bg);color:var(--text)}
+.radio-opt input{display:none}
+.submitbtn{background:var(--accent);color:#111;border:none;border-radius:var(--r-full);padding:1rem 2rem;font-weight:800;font-size:var(--sm);letter-spacing:.01em;transition:all var(--tr);cursor:pointer}
+.submitbtn:hover{background:var(--accent-2);color:#fff}
+.submitbtn:disabled{opacity:.55;cursor:not-allowed}
+.submitted{display:none;background:var(--green-bg);border:1px solid color-mix(in srgb,var(--green) 30%,transparent);color:var(--green);padding:.9rem 1rem;border-radius:var(--r-lg);margin-top:1rem;font-size:var(--sm)}
+.submitted.show{display:block}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="progressBar"></div>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 18L12 6l7 12"/><path d="M8 14h8"/></svg>
+      </div>
+      <div>
+        <div class="logo-word">xr33m</div>
+        <div class="logo-sub">Client Onboarding</div>
+      </div>
+    </div>
+    <nav class="navlinks" aria-label="Sections">
+      <a href="#gbp">01 GBP</a>
+      <a href="#domain">02 Domain</a>
+      <a href="#photos">03 Photos</a>
+    </nav>
+    <div class="top-actions">
+      <button class="iconbtn" id="themeToggle" aria-label="Toggle theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="content" class="page">
+  <div class="hero reveal">
+    <div class="hero-top">
+      <div></div>
+      <div class="logo-word" style="font-size:1.8rem">xr33m</div>
+    </div>
+    <div class="hero-main">
+      <div class="eyebrow">Getting started</div>
+      <h1>Three things to get us moving.</h1>
+      <p>This takes around 10 minutes. Once these three steps are done, we can start your campaign immediately. Follow the steps below and message us on WhatsApp if anything is unclear.</p>
+    </div>
+    <div class="meta">
+      <div class="meta-item"><div class="meta-label">Time required</div><div class="meta-val">~10 minutes</div></div>
+      <div class="meta-item"><div class="meta-label">Steps</div><div class="meta-val">3 tasks</div></div>
+      <div class="meta-item"><div class="meta-label">Support</div><div class="meta-val">WhatsApp us anytime</div></div>
+    </div>
+  </div>
+
+  <section class="section reveal" id="gbp">
+    <div class="section-head"><div><div class="num">01 Google Business Profile</div><h2>Add XR33M as a manager.</h2></div></div>
+    <p class="muted" style="margin-bottom:1.1rem;font-size:var(--sm)">We need Manager access to your Google Business Profile so we can optimise it, post updates, and track your ranking. This takes under 2 minutes.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-head"><div class="step-num">1</div><div class="step-title">Open Google Business Profile</div></div>
+        <div class="step-body">
+          <div class="vis-steps">
+            <div class="vis-step"><div class="vis-icon">↗</div><div class="vis-text">Go to <strong>business.google.com</strong> on your phone or computer and sign in with the Google account linked to your profile.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head"><div class="step-num">2</div><div class="step-title">Go to Business Profile settings</div></div>
+        <div class="step-body">
+          <div class="vis-steps">
+            <div class="vis-step"><div class="vis-icon">☰</div><div class="vis-text">Click the <strong>three-dot menu</strong> (⋮) next to your business name, then select <strong>Business Profile settings</strong>.</div></div>
+            <div class="vis-step"><div class="vis-icon">→</div><div class="vis-text">Click <strong>Managers</strong> in the left-hand menu.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head"><div class="step-num">3</div><div class="step-title">Invite XR33M</div></div>
+        <div class="step-body">
+          <div class="vis-steps">
+            <div class="vis-step"><div class="vis-icon">+</div><div class="vis-text">Click <strong>Add managers</strong> (the person+ icon at the top right).</div></div>
+            <div class="vis-step"><div class="vis-icon">@</div><div class="vis-text">Enter the email address: <strong>xr33m.marketing@gmail.com</strong></div></div>
+            <div class="vis-step"><div class="vis-icon">✓</div><div class="vis-text">Set the role to <strong>Manager</strong> (not Owner) and click <strong>Invite</strong>.</div></div>
+          </div>
+          <div class="tip"><div class="tip-icon">💡</div><div>We'll receive the invite and confirm via WhatsApp once accepted. You don't need to do anything else after sending it.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal" id="domain">
+    <div class="section-head"><div><div class="num">02 Domain &amp; Hosting</div><h2>Give us access to your website.</h2></div></div>
+    <p class="muted" style="margin-bottom:1.1rem;font-size:var(--sm)">We need access to where your domain and website are hosted so we can build or update your site. There are two ways to do this — choose whichever is easier.</p>
+    <div class="options">
+      <div class="option-card">
+        <div class="option-label">Option A — Preferred</div>
+        <div class="option-title">Send us your login details</div>
+        <div class="option-body">
+          <p style="font-size:var(--sm);color:var(--muted);margin-bottom:.5rem">Message us your domain provider login via WhatsApp. Common providers:</p>
+          <ul><li>GoDaddy</li><li>Namecheap</li><li>123-reg</li><li>Fasthosts</li><li>One.com</li><li>Your hosting company</li></ul>
+        </div>
+      </div>
+      <div class="option-card">
+        <div class="option-label">Option B</div>
+        <div class="option-title">Invite us via your provider</div>
+        <div class="option-body">
+          <p style="font-size:var(--sm);color:var(--muted);margin-bottom:.5rem">If your provider supports team invites:</p>
+          <ul><li>Log in to your provider</li><li>Go to Account or Team settings</li><li>Invite <strong>xr33m.marketing@gmail.com</strong></li><li>Set access to Admin or Full access</li></ul>
+        </div>
+      </div>
+    </div>
+    <div class="tip" style="margin-top:1rem"><div class="tip-icon">🔒</div><div>Not sure who your domain is with? Message us and we'll help you find it. All login details are stored securely and never shared.</div></div>
+  </section>
+
+  <section class="section reveal" id="photos">
+    <div class="section-head"><div><div class="num">03 Job Photos</div><h2>Upload your photos to Google Drive.</h2></div></div>
+    <p class="muted" style="margin-bottom:1.1rem;font-size:var(--sm)">Job photos are one of the most powerful ranking signals for Google Maps. Drop them into your shared Drive folder — here's how to do it in bulk from your iPhone.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-head"><div class="step-num">1</div><div class="step-title">Download Google Drive on your iPhone</div></div>
+        <div class="step-body">
+          <div class="vis-steps">
+            <div class="vis-step"><div class="vis-icon">↓</div><div class="vis-text">Open the <strong>App Store</strong>, search <strong>Google Drive</strong> and download it. Sign in with your Google account.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head"><div class="step-num">2</div><div class="step-title">Open your shared XR33M folder</div></div>
+        <div class="step-body">
+          <div class="vis-steps">
+            <div class="vis-step"><div class="vis-icon">📁</div><div class="vis-text">Tap the Drive link we've sent you — or open Google Drive and find the folder under <strong>Shared with me</strong>.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head"><div class="step-num">3</div><div class="step-title">Upload photos in bulk</div></div>
+        <div class="step-body">
+          <div class="phone-demo">
+            <div class="phone-label">From your iPhone — step by step</div>
+            <div class="phone-steps">
+              <div class="phone-step"><div class="phone-dot"></div><div class="phone-text">Tap the <strong>+</strong> button inside your XR33M folder</div></div>
+              <div class="phone-step"><div class="phone-dot"></div><div class="phone-text">Tap <strong>Upload photos or videos</strong></div></div>
+              <div class="phone-step"><div class="phone-dot"></div><div class="phone-text">Tap <strong>Select</strong> in your photo library (top right)</div></div>
+              <div class="phone-step"><div class="phone-dot"></div><div class="phone-text">Tap each photo — select up to <strong>100 at a time</strong></div></div>
+              <div class="phone-step"><div class="phone-dot"></div><div class="phone-text">Tap <strong>Add</strong> — they upload directly to your folder</div></div>
+              <div class="phone-step"><div class="phone-dot"></div><div class="phone-text">Repeat for more batches — no limit on total photos</div></div>
+            </div>
+          </div>
+          <div class="tip" style="margin-top:.75rem"><div class="tip-icon">📸</div><div><strong>Best photos to send:</strong> Before &amp; after shots, finished jobs, your team on site. Phone photos are perfect — don't worry about quality.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="scope-note"><strong>Ongoing:</strong> Keep adding photos as jobs complete. Even 3–5 new photos per month makes a significant difference to your Google Maps ranking. We'll remind you monthly.</div>
+  </section>
+
+
+  <!-- Divider -->
+  <div class="section reveal" style="text-align:center;padding:1.5rem;background:var(--accent-bg);border-color:color-mix(in srgb,var(--accent) 35%,var(--border))">
+    <div class="eyebrow" style="margin-bottom:.4rem">Part 2</div>
+    <h2 style="font-family:var(--fd);font-style:italic;font-size:var(--xl)">Tell us about your business.</h2>
+    <p class="muted" style="max-width:52ch;margin:.6rem auto 0;font-size:var(--sm)">Fill this in as best you can — the more detail you give us, the better your website and campaign will be. Takes around 5–10 minutes.</p>
+  </div>
+
+  <!-- Section 1: Business Details -->
+  <section class="section reveal" id="q-business">
+    <div class="section-head"><div><div class="num">Section 1</div><h2>Business details.</h2></div></div>
+    <div class="form-grid">
+      <div class="form-field"><label>Business Name</label><input type="text" placeholder="e.g. Smith Plumbing Ltd"></div>
+      <div class="form-field"><label>Business Phone Number</label><input type="tel" placeholder="e.g. 07700 900000"></div>
+      <div class="form-field"><label>Business Email</label><input type="email" placeholder="e.g. info@smithplumbing.co.uk"></div>
+      <div class="form-field"><label>Business Address <span class="opt">if applicable</span></label><input type="text" placeholder="e.g. 12 Main Street, Glasgow, G1 1AB"></div>
+      <div class="form-field full"><label>Service Areas <span class="opt">towns/cities you want to target</span></label><input type="text" placeholder="e.g. Manchester, Salford, Bolton"></div>
+    </div>
+  </section>
+
+  <!-- Section 2: Services -->
+  <section class="section reveal" id="q-services">
+    <div class="section-head"><div><div class="num">Section 2</div><h2>Your services.</h2></div></div>
+    <div class="form-grid">
+      <div class="form-field full"><label>What services do you offer? <span class="opt">list your main services</span></label><textarea rows="3" placeholder="e.g. Boiler repair, emergency plumbing, full bathroom installations, power flushing"></textarea></div>
+      <div class="form-field full"><label>Which services do you want to prioritise? <span class="opt">top 3–5</span></label><textarea rows="2" placeholder="e.g. Boiler installs, emergency callouts, bathroom fitting"></textarea></div>
+      <div class="form-field full"><label>Do you have set pricing or starting prices? <span class="opt">optional</span></label><input type="text" placeholder="e.g. Boiler service from £80, callout from £65"></div>
+      <div class="form-field full"><label>Do you offer any guarantees or unique selling points?</label><textarea rows="2" placeholder="e.g. 24/7 service, same-day response, 10+ years experience, Gas Safe registered"></textarea></div>
+    </div>
+  </section>
+
+  <!-- Section 3: Target Customers -->
+  <section class="section reveal" id="q-customers">
+    <div class="section-head"><div><div class="num">Section 3</div><h2>Target customers.</h2></div></div>
+    <div class="form-grid">
+      <div class="form-field full"><label>What type of customers do you want more of?</label><input type="text" placeholder="e.g. Homeowners, landlords, commercial properties"></div>
+      <div class="form-field full"><label>What type of jobs do you prefer?</label><input type="text" placeholder="e.g. High-ticket installs, quick callouts, maintenance contracts"></div>
+    </div>
+  </section>
+
+  <!-- Section 4: Competitors -->
+  <section class="section reveal" id="q-competitors">
+    <div class="section-head"><div><div class="num">Section 4</div><h2>Competitors &amp; inspiration.</h2></div></div>
+    <div class="form-grid">
+      <div class="form-field full"><label>List 2–3 competitors you're aware of <span class="opt">if any</span></label><textarea rows="2" placeholder="e.g. Glasgow Heating Experts, City Plumbers"></textarea></div>
+      <div class="form-field full"><label>What do you like about their website or presence? <span class="opt">optional</span></label><textarea rows="2" placeholder="e.g. Clean design, lots of reviews, they rank well on Google Maps"></textarea></div>
+    </div>
+  </section>
+
+  <!-- Section 5: Branding -->
+  <section class="section reveal" id="q-branding">
+    <div class="section-head"><div><div class="num">Section 5</div><h2>Branding.</h2></div></div>
+    <div class="form-grid">
+      <div class="form-field">
+        <label>Do you have a logo?</label>
+        <div class="radio-group">
+          <label class="radio-opt"><input type="radio" name="logo" value="yes"> Yes</label>
+          <label class="radio-opt"><input type="radio" name="logo" value="no"> No</label>
+        </div>
+      </div>
+      <div class="form-field"><label>Brand colours <span class="opt">if any</span></label><input type="text" placeholder="e.g. Navy blue and white, or #1a2b3c"></div>
+      <div class="form-field">
+        <label>Do you have an existing website?</label>
+        <div class="radio-group">
+          <label class="radio-opt"><input type="radio" name="website" value="yes"> Yes</label>
+          <label class="radio-opt"><input type="radio" name="website" value="no"> No</label>
+        </div>
+      </div>
+      <div class="form-field"><label>If yes — link it here <span class="opt">optional</span></label><input type="url" placeholder="e.g. https://www.smithplumbing.co.uk"></div>
+    </div>
+  </section>
+
+  <!-- Section 6: Reviews -->
+  <section class="section reveal" id="q-reviews">
+    <div class="section-head"><div><div class="num">Section 6</div><h2>Reviews &amp; social proof.</h2></div></div>
+    <div class="form-grid">
+      <div class="form-field">
+        <label>Do you currently have Google reviews?</label>
+        <div class="radio-group">
+          <label class="radio-opt"><input type="radio" name="reviews" value="yes"> Yes</label>
+          <label class="radio-opt"><input type="radio" name="reviews" value="no"> No</label>
+        </div>
+      </div>
+      <div class="form-field"><label>Approx. how many reviews?</label><input type="text" placeholder="e.g. 12 reviews, 4.8 stars"></div>
+      <div class="form-field full"><label>Any testimonials you'd like included? <span class="opt">paste here or upload via Drive</span></label><textarea rows="3" placeholder="Paste any written testimonials here, or leave blank if uploading via your Drive folder"></textarea></div>
+    </div>
+  </section>
+
+  <!-- Section 7: Offers -->
+  <section class="section reveal" id="q-offers">
+    <div class="section-head"><div><div class="num">Section 7</div><h2>Offers &amp; promotions.</h2></div></div>
+    <div class="form-grid">
+      <div class="form-field full"><label>Do you have any current offers or deals? <span class="opt">optional</span></label><input type="text" placeholder="e.g. 10% off first service, free no-obligation quote, same-day booking discount"></div>
+    </div>
+  </section>
+
+  <!-- Section 8: FAQ Content -->
+  <section class="section reveal" id="q-faq">
+    <div class="section-head"><div><div class="num">Section 8</div><h2>Content &amp; FAQ input.</h2></div></div>
+    <p class="muted" style="margin-bottom:1rem;font-size:var(--sm)">This helps us build high-ranking FAQ content for your website. Answer as naturally as you would to a customer asking.</p>
+    <div class="form-grid">
+      <div class="form-field full"><label>What are common questions customers ask before hiring you?</label><textarea rows="3" placeholder="e.g. How much do you charge? How quickly can you come out? Are you Gas Safe registered?"></textarea></div>
+      <div class="form-field full"><label>What are common problems your customers face?</label><textarea rows="3" placeholder="e.g. Boiler breaking down in winter, no heating, leaks causing damage"></textarea></div>
+      <div class="form-field full"><label>Anything customers are usually unsure or nervous about?</label><textarea rows="2" placeholder="e.g. Hidden costs, whether they need a full replacement or just a repair"></textarea></div>
+    </div>
+  </section>
+
+  <!-- Section 9: Media -->
+  <section class="section reveal" id="q-media">
+    <div class="section-head"><div><div class="num">Section 9</div><h2>Media upload.</h2></div></div>
+    <div class="tip" style="margin-bottom:1rem"><div class="tip-icon">📁</div><div>Upload all images and files to your shared Google Drive folder linked in Part 1 above. If no images are provided, we'll use high-quality industry images.</div></div>
+    <div class="form-grid">
+      <div class="form-field full"><label>Anything to flag about your media? <span class="opt">optional</span></label><input type="text" placeholder="e.g. I have before/after bathroom photos, logo is in the Drive folder"></div>
+    </div>
+    <div class="scope-note" style="margin-top:.75rem"><strong>What to upload:</strong> Job photos · Before/after images · Team photos · Logo files · Any branding assets</div>
+  </section>
+
+  <!-- Section 10: Access -->
+  <section class="section reveal" id="q-access">
+    <div class="section-head"><div><div class="num">Section 10</div><h2>Access.</h2></div></div>
+    <p class="muted" style="margin-bottom:1rem;font-size:var(--sm)">Covered in Part 1 above — just confirm the status here so we have it on record.</p>
+    <div class="form-grid">
+      <div class="form-field">
+        <label>Google Business Profile access sent?</label>
+        <div class="radio-group">
+          <label class="radio-opt"><input type="radio" name="gbp-access" value="yes"> Yes — done</label>
+          <label class="radio-opt"><input type="radio" name="gbp-access" value="no"> Not yet</label>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Domain/hosting access sent?</label>
+        <div class="radio-group">
+          <label class="radio-opt"><input type="radio" name="domain-access" value="yes"> Yes — done</label>
+          <label class="radio-opt"><input type="radio" name="domain-access" value="no"> Not yet</label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 11: Final Notes -->
+  <section class="section reveal" id="q-notes">
+    <div class="section-head"><div><div class="num">Section 11</div><h2>Final notes.</h2></div></div>
+    <div class="form-grid">
+      <div class="form-field full"><label>Anything else you'd like us to know about your business?</label><textarea rows="4" placeholder="Any other context, preferences, or things that are important to you..."></textarea></div>
+    </div>
+    <div class="scope-note" style="margin-top:1rem">This information allows us to build your website and optimisation strategy in a way that's tailored to your business, your services, and the type of customers you want to attract.</div>
+  </section>
+
+  <!-- Submit -->
+  <section class="section reveal" style="text-align:center;padding:2rem 1.35rem">
+    <h2 style="font-family:var(--fd);font-style:italic;font-size:var(--xl);margin-bottom:.6rem">Ready to send.</h2>
+    <p class="muted" style="max-width:48ch;margin:0 auto .75rem;font-size:var(--sm)">Hit submit and we'll receive everything instantly. We'll confirm via WhatsApp within a few hours.</p>
+    <button class="submitbtn" id="submitBtn" onclick="handleSubmit()">Submit questionnaire →</button>
+    <div class="submitted" id="submittedState">
+      <strong>✅ Questionnaire received.</strong> We'll be in touch via WhatsApp shortly.
+    </div>
+  </section>
+
+  <section class="section reveal" style="text-align:center;padding:2rem 1.35rem">
+    <div style="font-size:2rem;margin-bottom:.75rem">✅</div>
+    <h2 style="font-family:var(--fd);font-style:italic;font-size:var(--xl);margin-bottom:.6rem">That's everything.</h2>
+    <p class="muted" style="max-width:52ch;margin:0 auto;font-size:var(--sm)">Once we've confirmed GBP access and received your domain details, we'll begin immediately. Your first weekly Loom update will land within 7 days.</p>
+    <div style="margin-top:1.25rem">
+      <a href="https://wa.me/[YOUR_NUMBER]" class="pillbtn" target="_blank" rel="noopener noreferrer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Questions? WhatsApp us
+      </a>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div>Confidential onboarding guide — XR33M client portal.</div>
+  <div>XR33M</div>
+</footer>
+<script>
+const d=document.documentElement;
+const themeBtn=document.getElementById("themeToggle");
+let t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+d.setAttribute("data-theme",t);
+themeBtn.addEventListener("click",()=>{t=t==="dark"?"light":"dark";d.setAttribute("data-theme",t);});
+window.addEventListener("scroll",()=>{const h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById("progressBar").style.width=(window.scrollY/h*100)+"%";},{passive:true});
+const ro=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");ro.unobserve(e.target);}});},{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>ro.observe(el));
+
+function handleSubmit() {
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+
+  const getData = (sel) => {
+    const el = document.querySelector(sel);
+    return el ? el.value.trim() : '';
+  };
+  const getRadio = (name) => {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : 'not answered';
+  };
+
+  const payload = {
+    event: 'questionnaire_submitted',
+    business_name: getData('input[placeholder*="Smith Plumbing"]'),
+    phone: getData('input[type="tel"]'),
+    email: getData('input[type="email"]'),
+    address: getData('input[placeholder*="Main Street"]'),
+    service_areas: getData('input[placeholder*="Manchester"]'),
+    services: getData('textarea[placeholder*="Boiler repair"]'),
+    priority_services: getData('textarea[placeholder*="Boiler installs"]'),
+    pricing: getData('input[placeholder*="Boiler service from"]'),
+    usps: getData('textarea[placeholder*="24/7"]'),
+    target_customers: getData('input[placeholder*="Homeowners"]'),
+    job_types: getData('input[placeholder*="High-ticket"]'),
+    competitors: getData('textarea[placeholder*="Glasgow Heating"]'),
+    competitor_notes: getData('textarea[placeholder*="Clean design"]'),
+    has_logo: getRadio('logo'),
+    brand_colours: getData('input[placeholder*="Navy blue"]'),
+    has_website: getRadio('website'),
+    website_url: getData('input[type="url"]'),
+    has_reviews: getRadio('reviews'),
+    review_count: getData('input[placeholder*="12 reviews"]'),
+    testimonials: getData('textarea[placeholder*="testimonials"]'),
+    offers: getData('input[placeholder*="10% off"]'),
+    faq_questions: getData('textarea[placeholder*="How much"]'),
+    customer_problems: getData('textarea[placeholder*="Boiler breaking"]'),
+    customer_concerns: getData('textarea[placeholder*="Hidden costs"]'),
+    media_notes: getData('input[placeholder*="before/after"]'),
+    gbp_access: getRadio('gbp-access'),
+    domain_access: getRadio('domain-access'),
+    final_notes: getData('textarea[placeholder*="Any other context"]'),
+    form_url: window.location.href,
+    submitted_at: new Date().toISOString()
+  };
+
+  fetch('https://hook.eu2.make.com/qd63he7gssiesf9ekhpb2s0pefhx47pi
+', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  }).catch(() => {});
+
+  setTimeout(() => {
+    document.getElementById('submittedState').classList.add('show');
+    btn.textContent = 'Submitted ✓';
+  }, 600);
+}
+
+</script>
+</body>
+</html>
